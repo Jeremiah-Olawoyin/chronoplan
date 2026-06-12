@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ChronoPlan | Task List</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&amp;family=Manrope:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#5e5e5e",
+            "on-primary-container": "#646464",
+            "on-secondary-fixed-variant": "#454749",
+            "error": "#ffb4ab",
+            "on-tertiary": "#5d1805",
+            "background": "#141313",
+            "on-surface-variant": "#c4c7c6",
+            "secondary-fixed-dim": "#c6c6c9",
+            "on-primary-fixed-variant": "#464746",
+            "on-tertiary-fixed-variant": "#7c2e19",
+            "surface-container-high": "#2a2a2a",
+            "secondary-fixed": "#e2e2e5",
+            "on-secondary-container": "#b4b5b7",
+            "tertiary-fixed": "#ffdbd2",
+            "outline": "#8e9191",
+            "surface-tint": "#c7c6c5",
+            "surface-container": "#201f1f",
+            "on-primary": "#2f3130",
+            "on-background": "#e5e2e1",
+            "tertiary-container": "#ffdbd2",
+            "error-container": "#93000a",
+            "on-surface": "#e5e2e1",
+            "primary-fixed": "#e3e2e1",
+            "on-tertiary-container": "#a24a33",
+            "on-primary-fixed": "#1a1c1c",
+            "outline-variant": "#434847",
+            "tertiary-fixed-dim": "#ffb4a1",
+            "tertiary": "#ffffff",
+            "surface-container-low": "#1c1b1b",
+            "surface-container-lowest": "#0e0e0e",
+            "on-tertiary-fixed": "#3c0800",
+            "surface-container-highest": "#353434",
+            "surface": "#141313",
+            "primary": "#ffffff",
+            "secondary-container": "#454749",
+            "inverse-on-surface": "#313030",
+            "on-error": "#690005",
+            "primary-fixed-dim": "#c7c6c5",
+            "on-error-container": "#ffdad6",
+            "on-secondary-fixed": "#1a1c1e",
+            "surface-dim": "#141313",
+            "surface-bright": "#3a3939",
+            "inverse-surface": "#e5e2e1",
+            "secondary": "#c6c6c9",
+            "surface-variant": "#353434",
+            "on-secondary": "#2f3133",
+            "primary-container": "#e3e2e1"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "section-margin": "120px",
+            "unit": "8px",
+            "glass-padding": "24px",
+            "stack-gap": "32px",
+            "container-padding": "64px"
+          },
+          "fontFamily": {
+            "body-md": ["Manrope"],
+            "label-sm": ["Manrope"],
+            "body-lg": ["Manrope"],
+            "headline-lg-mobile": ["Syne"],
+            "display-lg": ["Syne"],
+            "headline-xl": ["Syne"],
+            "headline-lg": ["Syne"]
+          },
+          "fontSize": {
+            "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "600"}],
+            "body-lg": ["18px", {"lineHeight": "28px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+            "headline-lg-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "0.02em", "fontWeight": "700"}],
+            "display-lg": ["72px", {"lineHeight": "80px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+            "headline-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+            "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #141313;
+      background-image: url("https://www.transparenttextures.com/patterns/stardust.png");
+      background-repeat: repeat;
+      overflow-x: hidden;
+    }
+    .neo-glass {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(30px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 40px 80px -15px rgba(0, 0, 0, 0.5);
+    }
+    .neo-glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+      opacity: 0;
+      transform: translateY(-50px);
+    }
+    .neo-glass-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .neo-glass-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-8px) scale(1.02);
+      border-color: rgba(255, 180, 161, 0.5);
+      box-shadow: 0 0 20px rgba(255, 180, 161, 0.2);
+    }
+    .masonry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-auto-rows: 10px;
+      gap: 24px;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .grain {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.03;
+      background: url("https://www.transparenttextures.com/patterns/asfalt-dark.png");
+    }
+
+    @keyframes gravityFall {
+      from { 
+        opacity: 0; 
+        transform: translateY(-120px) scale(0.9);
+      }
+      to { 
+        opacity: 1; 
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .gravity-fall {
+      animation: gravityFall 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .hidden-view {
+      display: none !important;
+    }
+
+    /* Table styling for List View */
+    .logic-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+    }
+    .logic-table th {
+      text-align: left;
+      padding: 16px 24px;
+      color: rgba(255,255,255,0.4);
+    }
+    .logic-table tr {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(10px);
+      transition: all 0.2s;
+    }
+    .logic-table tr:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .logic-table td {
+      padding: 16px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .logic-table td:first-child {
+      border-left: 1px solid rgba(255, 255, 255, 0.05);
+      border-top-left-radius: 1rem;
+      border-bottom-left-radius: 1rem;
+    }
+    .logic-table td:last-child {
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      border-top-right-radius: 1rem;
+      border-bottom-right-radius: 1rem;
+    }
+  </style>
+</head>
+<body class="font-body-md text-on-surface selection:bg-tertiary-fixed-dim selection:text-on-tertiary-fixed">
+<div class="grain"></div>
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-container-padding py-4 max-w-7xl mx-auto bg-surface/10 backdrop-blur-3xl rounded-full mt-4 mx-4 bg-white/10 border border-white/20 shadow-2xl shadow-black/40">
+<div class="flex items-center gap-4">
+<span class="font-display-lg text-headline-lg-mobile tracking-tighter text-primary">ChronoPlan</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden md:flex gap-8">
+<a class="text-on-surface-variant font-body-md hover:bg-white/5 transition-colors px-4 py-2 rounded-full" href="#">Home</a>
+<a class="text-primary font-bold font-body-md hover:bg-white/5 transition-colors px-4 py-2 rounded-full" href="#">Tasks</a>
+<a class="text-on-surface-variant font-body-md hover:bg-white/5 transition-colors px-4 py-2 rounded-full" href="#">Stats</a>
+</div>
+<div class="flex items-center gap-3">
+<button class="bg-tertiary-fixed-dim text-on-tertiary-fixed px-4 py-1.5 rounded-full font-bold text-label-sm flex items-center gap-2 hover:scale-105 active:scale-95 transition-all shadow-lg shadow-tertiary/20" title="Upload Task Details">
+<span class="material-symbols-outlined text-[18px]" data-icon="upload_file">upload_file</span>
+<span>Upload Task Details</span>
+</button>
+<button class="material-symbols-outlined p-2 text-primary hover:bg-white/5 transition-colors rounded-full scale-95 active:scale-90" data-icon="sync">sync</button>
+<button class="material-symbols-outlined p-2 text-primary hover:bg-white/5 transition-colors rounded-full scale-95 active:scale-90" data-icon="account_circle">account_circle</button>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 bottom-0 z-40 hidden md:flex flex-col p-glass-padding bg-surface-container-low/20 backdrop-blur-xl rounded-r-xl h-screen w-72 border-r border-white/10 shadow-[40px_0_80px_-15px_rgba(0,0,0,0.5)]">
+<div class="mt-24 space-y-8">
+<div class="flex items-center gap-4 px-4">
+<div class="w-12 h-12 rounded-full overflow-hidden border-2 border-primary-container">
+<img alt="User profile" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBw21q5DC6_mfDjkuRXfyBYwaK6EYjdukNZeR66njfcsYjgMN5J4YOJhOZ1wcyTciRVNQ_Hmdz0Gf2TmMSnFIU1LQAx6vTNmVAm1QgHLrR9AvRgVPcTumr8xNx2xlDNIIsY2MhTjHWQpPb_Wk6ATwgKh_C4oYTi_NR1t_D0StYwe9hRV--j5DHAvPELrbvde3cd5K9eN0Nazz8GUPEB3PkOsa9DXaBDgIS4w-d0k3fH0N9f8sTsg9v-pyx9PW0GnPi7sGM5yYpsvNY"/>
+</div>
+<div>
+<p class="font-headline-lg text-headline-lg-mobile text-primary leading-none">ChronoPlan</p>
+<p class="text-label-sm opacity-60">My Work</p>
+</div>
+</div>
+<div class="space-y-2 px-2">
+<a class="flex items-center gap-4 px-4 py-4 rounded-full bg-tertiary-container text-on-tertiary-container shadow-lg shadow-tertiary/20 transition-all translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+<span class="font-body-md">Task List</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-4 rounded-full text-on-surface-variant opacity-70 hover:bg-white/10 hover:opacity-100 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="insights">insights</span>
+<span class="font-body-md">Stats</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-4 rounded-full text-on-surface-variant opacity-70 hover:bg-white/10 hover:opacity-100 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="alt_route">alt_route</span>
+<span class="font-body-md">Schedule</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-4 rounded-full text-on-surface-variant opacity-70 hover:bg-white/10 hover:opacity-100 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="folder_open">folder_open</span>
+<span class="font-body-md">Files</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-4 rounded-full text-on-surface-variant opacity-70 hover:bg-white/10 hover:opacity-100 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-body-md">Settings</span>
+</a>
+</div>
+</div>
+</nav>
+<!-- Main Canvas -->
+<main class="md:ml-72 min-h-screen pt-32 pb-32 px-container-padding">
+<div class="max-w-6xl mx-auto">
+<!-- Header Section -->
+<section class="mb-16 flex flex-col md:flex-row justify-between items-end gap-8">
+<div>
+<h1 class="font-display-lg text-primary mb-4 leading-tight">Task <br/><span class="text-tertiary-fixed-dim">List</span></h1>
+<p class="font-body-lg text-on-surface-variant max-w-xl">
+            A simple list of your next tasks. Switch views to see a list or cards, and check your task time.
+          </p>
+</div>
+<div class="flex flex-col items-end gap-4">
+<div class="flex gap-4">
+<div class="neo-glass px-6 py-4 rounded-xl flex flex-col items-center">
+<span class="text-label-sm uppercase opacity-50 mb-1">TASK TIME</span>
+<span class="font-headline-lg text-tertiary-fixed-dim">42h</span>
+</div>
+<div class="neo-glass px-6 py-4 rounded-xl flex flex-col items-center">
+<span class="text-label-sm uppercase opacity-50 mb-1">Done</span>
+<span class="font-headline-lg text-primary">94%</span>
+</div>
+</div>
+<!-- View Toggle -->
+<div class="neo-glass p-1 rounded-full flex items-center">
+<button class="px-6 py-2 rounded-full text-label-sm font-bold bg-primary text-on-primary transition-all" id="visual-view-btn">Card View</button>
+<button class="px-6 py-2 rounded-full text-label-sm font-bold text-on-surface-variant hover:text-primary transition-all" id="data-view-btn">List View</button>
+</div>
+</div>
+</section>
+<!-- Visual View (Task Grid) -->
+<div class="masonry-grid" id="task-grid">
+<!-- Card 1 -->
+<div class="neo-glass-card rounded-xl p-8 flex flex-col gap-6 visible gravity-fall" style="grid-row: span 35;">
+<div class="flex justify-between items-start">
+<span class="bg-tertiary-fixed-dim text-on-tertiary-fixed text-label-sm px-4 py-1.5 rounded-full">MUST DO</span>
+<span class="material-symbols-outlined opacity-40" data-icon="more_vert">more_vert</span>
+</div>
+<h3 class="font-headline-lg text-primary">Brand Design Project</h3>
+<p class="font-body-md text-on-surface-variant flex-grow">Improving the website design for the next launch.</p>
+<div class="mt-auto pt-6 border-t border-white/5 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-sm" data-icon="schedule">schedule</span>
+<span class="text-label-sm">8.5 Hours</span>
+</div>
+<div class="flex -space-x-3">
+<img class="w-8 h-8 rounded-full border-2 border-background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI_Ow0b1AP9PdwA9o6iMQuU0HXWiEcd7x1l9q9W4haUka-32uoLzpUBjcb0SMXhKmSV4IMZaOVcc0uKS9S1rUrzDWnxqVgcw6-rFcMFHYTwG6ejAcYTxIlQg2qJQM_XyF3-1lgQYz-GqZdaGRNSw6AHL1jyHcnQYDMASOcUyVcztUL7K8BZmvaFtP4Vs6piZltPVNuiI9A2LsppGSjjjE6diQVXwUtV29sp6IzckwyexCTiNl8sM-0rBqFgLboXrzP7fRKuGYOrRQ"/>
+<img class="w-8 h-8 rounded-full border-2 border-background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzhf83PkW2CkjB-oXbHgr61kPoDK0hxW2x_txEcfD9Oa9OTpCCD4FLOngb8yuqSmwYvl17fhU3Y27sMUhweEHQlYY9XfKscifAbnVD0DN6oBc1M6wY1xJoVCf7soPCXjprOQ0BtBFDU72F4oNCkCB1ytqL9kQsVWWCvDcdSrTyJQBgG5MAxzJWX8uMewEqBbP0sT_l0zWy_huudmCq6gFU4UbEPHo3jeLHLZ0HLjXn5aIovg1quNBH9ZFpyRYU3W66ijmSclHdatg"/>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="neo-glass-card rounded-xl p-6 flex flex-col gap-4 visible gravity-fall" style="grid-row: span 28;">
+<div class="flex justify-between items-start">
+<span class="bg-white/10 text-primary text-label-sm px-4 py-1.5 rounded-full border border-white/10">TASK</span>
+<span class="material-symbols-outlined opacity-40" data-icon="more_vert">more_vert</span>
+</div>
+<h3 class="font-headline-lg text-primary leading-tight">Design Review</h3>
+<p class="font-body-md text-on-surface-variant">Checking that all parts of the site look the same.</p>
+<div class="mt-auto pt-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="timelapse">timelapse</span>
+<span class="text-label-sm">3.0 Hours</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="neo-glass-card rounded-xl p-6 flex flex-col gap-4 visible gravity-fall" style="grid-row: span 22;">
+<div class="flex justify-between items-start">
+<span class="bg-error-container text-on-error-container text-label-sm px-4 py-1.5 rounded-full">URGENT</span>
+</div>
+<h3 class="font-headline-lg text-primary leading-tight">Connect Systems</h3>
+<div class="flex items-center gap-2 opacity-60">
+<span class="material-symbols-outlined text-sm" data-icon="link">link</span>
+<span class="text-label-sm">Important</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="neo-glass-card rounded-xl p-8 flex flex-col gap-6 visible gravity-fall" style="grid-row: span 32;">
+<div class="flex justify-between items-start">
+<span class="bg-tertiary-fixed-dim text-on-tertiary-fixed text-label-sm px-4 py-1.5 rounded-full">PLANNING</span>
+</div>
+<h3 class="font-headline-lg text-primary leading-tight">Check Fonts</h3>
+<p class="font-body-md text-on-surface-variant flex-grow">Testing how the text looks on different screen sizes.</p>
+<div class="mt-auto pt-4 border-t border-white/5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-sm" data-icon="history">history</span>
+<span class="text-label-sm">In 2 days</span>
+</div>
+</div>
+</div>
+<!-- Card 5 -->
+<div class="neo-glass-card rounded-xl p-8 flex flex-col gap-6 visible gravity-fall" style="grid-row: span 38;">
+<div class="flex justify-between items-start">
+<span class="bg-secondary-container text-on-secondary-container text-label-sm px-4 py-1.5 rounded-full">BUILDING</span>
+</div>
+<h3 class="font-headline-lg text-primary leading-tight">Fix Glass Effect</h3>
+<p class="font-body-md text-on-surface-variant flex-grow">Making the background blur effect look smoother on the cards.</p>
+<div class="mt-auto">
+<div class="w-full bg-white/5 h-1 rounded-full mb-4">
+<div class="bg-tertiary-fixed-dim h-full rounded-full" style="width: 65%;"></div>
+</div>
+<div class="flex justify-between text-label-sm opacity-50">
+<span>Progress</span>
+<span>65%</span>
+</div>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="neo-glass-card rounded-xl p-6 flex flex-col gap-4 visible gravity-fall" style="grid-row: span 24;">
+<div class="flex justify-between items-start">
+<span class="bg-white/10 text-primary text-label-sm px-4 py-1.5 rounded-full">LATER</span>
+</div>
+<h3 class="font-headline-lg text-primary leading-tight">Update Icons</h3>
+<p class="font-body-md text-on-surface-variant">Get the newest icons for the app.</p>
+</div>
+</div>
+<!-- List View (Table View) -->
+<div class="hidden-view overflow-x-auto pb-8" id="logic-audit-view">
+<table class="logic-table">
+<thead>
+<tr class="!bg-transparent backdrop-blur-none">
+<th class="font-label-sm uppercase tracking-widest">Task Name</th>
+<th class="font-label-sm uppercase tracking-widest">Importance</th>
+<th class="font-label-sm uppercase tracking-widest">Time</th>
+<th class="font-label-sm uppercase tracking-widest">Due Date</th>
+<th class="font-label-sm uppercase tracking-widest">Status</th>
+</tr>
+</thead>
+<tbody id="audit-table-body">
+<tr>
+<td class="font-bold text-primary">Brand Design Project</td>
+<td><span class="px-3 py-1 rounded-full bg-tertiary-fixed-dim text-on-tertiary-fixed text-[10px]">High</span></td>
+<td class="text-on-surface-variant">8.5 Hours</td>
+<td class="text-on-surface-variant">Oct 24, 2024</td>
+<td><span class="flex items-center gap-2 text-primary"><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span> Started</span></td>
+</tr>
+<tr>
+<td class="font-bold text-primary">Design Review</td>
+<td><span class="px-3 py-1 rounded-full bg-white/10 text-primary text-[10px]">Medium</span></td>
+<td class="text-on-surface-variant">3.0 Hours</td>
+<td class="text-on-surface-variant">Oct 25, 2024</td>
+<td><span class="text-on-surface-variant">Waiting</span></td>
+</tr>
+<tr>
+<td class="font-bold text-primary">Connect Systems</td>
+<td><span class="px-3 py-1 rounded-full bg-error-container text-on-error-container text-[10px]">Critical</span></td>
+<td class="text-on-surface-variant">ASAP</td>
+<td class="text-on-surface-variant">Now</td>
+<td><span class="text-error font-bold">Needs help</span></td>
+</tr>
+<tr>
+<td class="font-bold text-primary">Check Fonts</td>
+<td><span class="px-3 py-1 rounded-full bg-tertiary-fixed-dim text-on-tertiary-fixed text-[10px]">Medium</span></td>
+<td class="text-on-surface-variant">4.0 Hours</td>
+<td class="text-on-surface-variant">In 2 days</td>
+<td><span class="text-on-surface-variant">Planned</span></td>
+</tr>
+<tr>
+<td class="font-bold text-primary">Fix Glass Effect</td>
+<td><span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-[10px]">Building</span></td>
+<td class="text-on-surface-variant">12.0 Hours</td>
+<td class="text-on-surface-variant">Nov 02, 2024</td>
+<td><span class="text-primary opacity-60">Almost done (65%)</span></td>
+</tr>
+<tr>
+<td class="font-bold text-primary">Update Icons</td>
+<td><span class="px-3 py-1 rounded-full bg-white/10 text-primary text-[10px]">Low</span></td>
+<td class="text-on-surface-variant">1.5 Hours</td>
+<td class="text-on-surface-variant">Backlog</td>
+<td><span class="text-on-surface-variant">Saved</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<!-- Floating Action Tray -->
+<div class="fixed bottom-12 left-1/2 -translate-x-1/2 z-50">
+<div class="neo-glass flex items-center gap-2 p-2 rounded-full shadow-[0_30px_60px_-10px_rgba(0,0,0,0.8)] border border-white/20">
+<button class="flex items-center gap-3 px-8 py-4 bg-tertiary-fixed-dim text-on-tertiary-fixed rounded-full font-bold hover:scale-105 transition-transform active:scale-95" id="optimize-btn">
+<span class="material-symbols-outlined" data-icon="auto_fix_high" style="font-variation-settings: 'FILL' 1;">auto_fix_high</span>
+<span>Arrange tasks...</span>
+</button>
+<div class="h-10 w-px bg-white/10 mx-2"></div>
+<button class="material-symbols-outlined p-4 text-primary hover:bg-white/10 transition-colors rounded-full" data-icon="upload_file" title="Upload Task Details">upload_file</button>
+<div class="h-6 w-px bg-white/10 mx-1 self-center"></div>
+<button class="material-symbols-outlined p-4 text-primary hover:bg-white/10 transition-colors rounded-full" data-icon="add">add</button>
+<button class="material-symbols-outlined p-4 text-primary hover:bg-white/10 transition-colors rounded-full" data-icon="filter_list">filter_list</button>
+<button class="material-symbols-outlined p-4 text-primary hover:bg-white/10 transition-colors rounded-full" data-icon="search" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">search</button>
+</div>
+</div>
+<!-- Footer -->
+<footer class="w-full py-section-margin px-container-padding flex flex-col md:flex-row justify-between items-center bg-surface-container-highest/30 backdrop-blur-lg border-t border-white/5 relative z-10">
+<div class="mb-8 md:mb-0">
+<p class="font-headline-lg text-primary mb-2">ChronoPlan</p>
+<p class="font-label-sm text-on-surface-variant uppercase tracking-widest">© 2024 ChronoPlan. Every second counts.</p>
+</div>
+<div class="flex gap-12">
+<div class="flex flex-col gap-3">
+<a class="font-label-sm text-on-surface-variant uppercase tracking-widest hover:text-primary transition-colors" href="#">Why us?</a>
+<a class="font-label-sm text-on-surface-variant uppercase tracking-widest hover:text-primary transition-colors" href="#">Safety</a>
+</div>
+<div class="flex flex-col gap-3">
+<a class="font-label-sm text-on-surface-variant uppercase tracking-widest hover:text-primary transition-colors" href="#">Help</a>
+<a class="font-label-sm text-on-surface-variant uppercase tracking-widest hover:text-primary transition-colors" href="#">News</a>
+</div>
+</div>
+</footer>
+<script>
+    // View Toggle JS
+    const visualBtn = document.getElementById('visual-view-btn');
+    const dataBtn = document.getElementById('data-view-btn');
+    const visualView = document.getElementById('task-grid');
+    const dataView = document.getElementById('logic-audit-view');
+
+    visualBtn.addEventListener('click', () => {
+      visualView.classList.remove('hidden-view');
+      dataView.classList.add('hidden-view');
+      
+      visualBtn.classList.add('bg-primary', 'text-on-primary');
+      visualBtn.classList.remove('text-on-surface-variant');
+      dataBtn.classList.remove('bg-primary', 'text-on-primary');
+      dataBtn.classList.add('text-on-surface-variant');
+      
+      // Re-trigger animations
+      triggerAnimations();
+    });
+
+    dataBtn.addEventListener('click', () => {
+      visualView.classList.add('hidden-view');
+      dataView.classList.remove('hidden-view');
+      
+      dataBtn.classList.add('bg-primary', 'text-on-primary');
+      dataBtn.classList.remove('text-on-surface-variant');
+      visualBtn.classList.remove('bg-primary', 'text-on-primary');
+      visualBtn.classList.add('text-on-surface-variant');
+    });
+
+    function triggerAnimations() {
+      const cards = document.querySelectorAll('.neo-glass-card');
+      cards.forEach((card, index) => {
+        card.classList.remove('gravity-fall', 'visible');
+        void card.offsetWidth; // force reflow
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.classList.add('gravity-fall');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', triggerAnimations);
+
+    // Mobile adjustment for Masonry
+    const style = document.createElement('style');
+    style.innerHTML = `
+      @media (max-width: 768px) {
+        .masonry-grid {
+          display: flex;
+          flex-direction: column;
+        }
+        .neo-glass-card {
+          grid-row: auto !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Micro-interaction for the Action Button
+    const optimizeBtn = document.getElementById('optimize-btn');
+    if(optimizeBtn) {
+        optimizeBtn.addEventListener('click', () => {
+          if (!visualView.classList.contains('hidden-view')) {
+            triggerAnimations();
+          }
+        });
+    }
+  </script>
+</body></html>

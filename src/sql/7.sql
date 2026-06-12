@@ -1,0 +1,1 @@
+ALTER TABLE google_accounts OWNER TO chronoplan_dev;

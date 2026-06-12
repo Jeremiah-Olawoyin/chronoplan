@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ChronoPlan | Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&amp;family=Manrope:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-edge {
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%);
+        }
+        .orbit-pulse {
+            animation: pulse 8s infinite ease-in-out;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.1); opacity: 0.6; }
+        }
+        .core-pulse {
+            animation: core-pulse-anim 3s infinite ease-in-out;
+        }
+        @keyframes core-pulse-anim {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(255,180,161,0.3); }
+            50% { transform: scale(1.15); box-shadow: 0 0 60px rgba(255,180,161,0.6); }
+        }
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+        #sync-toast {
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+        }
+
+        /* Energy Wave Animation */
+        .energy-wave {
+            mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+            background: linear-gradient(90deg, transparent 0%, rgba(255,180,161,0.05) 20%, rgba(255,180,161,0.1) 50%, rgba(255,180,161,0.05) 80%, transparent 100%);
+        }
+
+        /* Audit Mode Classes */
+        .audit-active .timeline-card { opacity: 0.2; filter: grayscale(1); }
+        .audit-active .task-completed { opacity: 1 !important; filter: none !important; border-style: solid !important; background: rgba(255,255,255,0.15) !important; }
+        .audit-active .task-missed { opacity: 1 !important; filter: none !important; border: 2px solid rgba(255,116,116,0.5) !important; background: rgba(255,0,0,0.05) !important; }
+        
+        /* Branch Workspace Layout */
+        .branch-active #main-content-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: rgba(255,255,255,0.05); }
+        .branch-active .branch-view { display: block !important; }
+        .branch-active .focus-orbit-section { display: none; }
+        .branch-active .timeline-item-container { padding: 2rem !important; }
+        
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 2px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -5px;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-primary": "#5e5e5e",
+                        "on-primary-container": "#646464",
+                        "on-secondary-fixed-variant": "#454749",
+                        "error": "#ffb4ab",
+                        "on-tertiary": "#5d1805",
+                        "background": "#141313",
+                        "on-surface-variant": "#c4c7c6",
+                        "secondary-fixed-dim": "#c6c6c9",
+                        "on-primary-fixed-variant": "#464746",
+                        "on-tertiary-fixed-variant": "#7c2e19",
+                        "surface-container-high": "#2a2a2a",
+                        "secondary-fixed": "#e2e2e5",
+                        "on-secondary-container": "#b4b5b7",
+                        "tertiary-fixed": "#ffdbd2",
+                        "outline": "#8e9191",
+                        "surface-tint": "#c7c6c5",
+                        "surface-container": "#201f1f",
+                        "on-primary": "#2f3130",
+                        "on-background": "#e5e2e1",
+                        "tertiary-container": "#ffdbd2",
+                        "error-container": "#93000a",
+                        "on-surface": "#e5e2e1",
+                        "primary-fixed": "#e3e2e1",
+                        "on-tertiary-container": "#a24a33",
+                        "on-primary-fixed": "#1a1c1c",
+                        "outline-variant": "#434847",
+                        "tertiary-fixed-dim": "#ffb4a1",
+                        "tertiary": "#ffffff",
+                        "surface-container-low": "#1c1b1b",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-tertiary-fixed": "#3c0800",
+                        "surface-container-highest": "#353434",
+                        "surface": "#141313",
+                        "primary": "#ffffff",
+                        "secondary-container": "#454749",
+                        "inverse-on-surface": "#313030",
+                        "on-error": "#690005",
+                        "primary-fixed-dim": "#c7c6c5",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-fixed": "#1a1c1e",
+                        "surface-dim": "#141313",
+                        "surface-bright": "#3a3939",
+                        "inverse-surface": "#e5e2e1",
+                        "secondary": "#c6c6c9",
+                        "surface-variant": "#353434",
+                        "on-secondary": "#2f3133",
+                        "primary-container": "#e3e2e1"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "section-margin": "120px",
+                        "unit": "8px",
+                        "glass-padding": "24px",
+                        "stack-gap": "32px",
+                        "container-padding": "64px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Manrope"],
+                        "label-sm": ["Manrope"],
+                        "body-lg": ["Manrope"],
+                        "headline-lg-mobile": ["Syne"],
+                        "display-lg": ["Syne"],
+                        "headline-xl": ["Syne"],
+                        "headline-lg": ["Syne"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                        "display-lg": ["72px", {"lineHeight": "80px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "headline-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md overflow-x-hidden selection:bg-tertiary-fixed-dim selection:text-on-tertiary-fixed">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 bottom-0 z-40 flex flex-col p-glass-padding bg-surface-container-low/20 backdrop-blur-xl border-r border-white/10 w-72 rounded-r-xl hidden md:flex shadow-[40px_0_80px_-15px_rgba(0,0,0,0.5)]">
+<div class="mb-12 px-2">
+<h1 class="font-headline-xl text-primary tracking-tighter">ChronoPlan</h1>
+<p class="font-body-md text-on-surface-variant opacity-70">Active Account</p>
+</div>
+<nav class="flex-1 space-y-4">
+<button class="flex items-center gap-4 w-full px-6 py-4 bg-tertiary-container text-on-tertiary-container rounded-full shadow-lg shadow-tertiary/20 translate-x-1 transition-all">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-body-md">Planner</span>
+</button>
+<button class="flex items-center gap-4 w-full px-6 py-4 text-on-surface-variant opacity-70 hover:bg-white/10 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined">insights</span>
+<span class="font-body-md">Analytics</span>
+</button>
+<button class="flex items-center gap-4 w-full px-6 py-4 text-on-surface-variant opacity-70 hover:bg-white/10 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined">alt_route</span>
+<span class="font-body-md">Timeline</span>
+</button>
+<button class="flex items-center gap-4 w-full px-6 py-4 text-on-surface-variant opacity-70 hover:bg-white/10 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined">upload_file</span>
+<span class="font-body-md">Upload Task Details</span>
+</button>
+<button class="flex items-center gap-4 w-full px-6 py-4 text-on-surface-variant opacity-70 hover:bg-white/10 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-body-md">Settings</span>
+</button>
+</nav>
+</aside>
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-container-padding py-4 max-w-7xl mx-auto bg-surface/10 backdrop-blur-3xl rounded-full mt-4 mx-4 shadow-2xl shadow-black/40 border border-white/20 md:left-72">
+<div class="flex items-center gap-8">
+<span class="font-display-lg text-headline-lg-mobile tracking-tighter text-primary md:hidden">CP</span>
+<div class="hidden md:flex gap-4">
+<a class="text-primary font-bold transition-colors" href="#">Today</a>
+<a class="text-on-surface-variant hover:bg-white/5 transition-colors px-4 py-1 rounded-full" href="#">Archive</a>
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors px-4 py-1 rounded-full border border-white/10 hover:border-white/20 bg-white/5" id="branch-toggle">
+<span class="material-symbols-outlined text-sm">terminal</span>
+<span class="font-label-sm uppercase tracking-widest">Branch Workspace</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="bg-white/5 border-none rounded-full pl-10 pr-4 py-2 w-48 focus:w-64 transition-all duration-500 focus:ring-1 focus:ring-tertiary/30 placeholder:text-on-surface-variant/40" placeholder="Search tasks..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-primary scale-95 active:scale-90 transition-transform" id="sync-trigger" title="Arrange Schedule">sync</button>
+<button class="material-symbols-outlined text-primary scale-95 active:scale-90 transition-transform" title="User Profile">account_circle</button>
+</div>
+</header>
+<!-- Optimization Summary Toast -->
+<div class="fixed top-24 left-1/2 -translate-x-1/2 z-[100] bg-surface-container-highest/90 backdrop-blur-2xl border border-white/20 px-8 py-4 rounded-full shadow-2xl flex items-center gap-6 opacity-0 translate-y-[-100%] pointer-events-none" id="sync-toast">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary-fixed-dim">auto_awesome</span>
+<span class="font-label-sm text-primary uppercase tracking-widest">Arranging</span>
+</div>
+<div class="w-px h-6 bg-white/10"></div>
+<div class="flex gap-4">
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant uppercase">Scheduled</span>
+<span class="font-bold text-primary">8 Tasks</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant uppercase">Postponed</span>
+<span class="font-bold text-on-surface-variant">3 Tasks</span>
+</div>
+</div>
+</div>
+<!-- Main Content Canvas -->
+<main class="pt-32 md:pl-80 pr-4 min-h-screen relative" id="app-canvas">
+<div class="max-w-6xl mx-auto px-container-padding pb-section-margin transition-all duration-500" id="main-content-wrapper">
+<!-- Main Production Schedule View -->
+<div class="production-view">
+<!-- Focus Orbit Section -->
+<section class="focus-orbit-section mb-section-margin grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+<div>
+<h2 class="font-display-lg text-primary mb-4 leading-tight">Your Daily<br/>Progress</h2>
+<p class="font-body-lg text-on-surface-variant max-w-md">Your daily schedule shows when you work best based on your sleep, your current tasks, and your past focus times.</p>
+<div class="mt-8 flex gap-4">
+<div class="flex flex-col">
+<span class="font-label-sm text-tertiary-fixed-dim">CURRENT PROGRESS</span>
+<span class="font-headline-lg text-primary">84%</span>
+</div>
+<div class="w-px h-12 bg-white/10 mx-4"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-on-surface-variant">NEXT BREAK</span>
+<span class="font-headline-lg text-on-surface-variant">2:45 PM</span>
+</div>
+</div>
+</div>
+<div class="relative flex justify-center items-center h-[400px]">
+<div class="absolute inset-0 bg-radial-gradient from-tertiary-fixed-dim/5 to-transparent blur-3xl"></div>
+<!-- Orbit Rings -->
+<div class="w-64 h-64 border border-white/5 rounded-full flex justify-center items-center">
+<div class="w-48 h-48 border border-white/10 rounded-full flex justify-center items-center relative">
+<div class="w-32 h-32 border border-tertiary-fixed-dim/20 rounded-full flex justify-center items-center orbit-pulse">
+<div class="w-16 h-16 bg-tertiary-fixed-dim rounded-full shadow-[0_0_50px_rgba(255,180,161,0.5)] core-pulse"></div>
+</div>
+<div class="absolute w-4 h-4 bg-primary rounded-full top-0 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+<div class="absolute w-3 h-3 bg-white/40 rounded-full bottom-10 left-0"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Activity Flow (The Timeline) -->
+<section class="space-y-stack-gap relative" id="timeline-container">
+<!-- Energy Level Wave Gradient -->
+<div class="absolute inset-0 energy-wave pointer-events-none z-0"></div>
+<!-- Vertical Flow Line -->
+<div class="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-white/10 to-transparent -translate-x-1/2 hidden md:block z-0"></div>
+<!-- Timeline Item 1 -->
+<div class="timeline-item-container relative flex flex-col md:flex-row items-center justify-between gap-12 group reveal-on-scroll">
+<div class="w-full md:w-[45%] text-right hidden md:block">
+<div class="flex items-center justify-end gap-2 text-tertiary-fixed-dim">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+<span class="font-label-sm bg-tertiary-fixed-dim/10 px-4 py-1 rounded-full uppercase">Current Task</span>
+</div>
+<h3 class="font-headline-lg text-primary mt-2">App Design: Core Features</h3>
+<p class="font-body-md text-on-surface-variant/70 mt-2">Requires high focus. Notifications are turned off.</p>
+</div>
+<div class="relative z-10 w-12 h-12 bg-background border-4 border-white/10 rounded-full flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+<div class="w-3 h-3 bg-tertiary-fixed-dim rounded-full"></div>
+</div>
+<div class="w-full md:w-[45%]">
+<div class="timeline-card task-completed bg-white/5 backdrop-blur-3xl border border-dashed border-white/20 p-8 rounded-[40px] hover:bg-white/10 transition-all shadow-2xl relative overflow-hidden">
+<div class="flex justify-between mb-4">
+<span class="font-label-sm text-on-surface-variant">09:00 — 11:30</span>
+<div class="flex items-center gap-3">
+<span class="font-label-sm text-tertiary-fixed-dim/80 lowercase italic">Energy Match</span>
+<span class="material-symbols-outlined text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+</div>
+<img alt="Abstract fluid ribbons" class="w-full h-48 object-cover rounded-xl mb-4" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpd911hbwb3P6Ky5YTvPGKQhQZnPppShsTDEvjY9KJnNS4EYquQ_FZU4GnXFngM-Gy-D8N3vDIfOlH4u2C_QbuavdO0vkIuZD_qsNmVE6AFCqV-wMK62RDya1rnWmu0UUPykm3rieYEltH1GIm-rnhka6oOPwO8oN6bwaoHcciFhw5khmq4REGzxNrTkZOkCI-LQDWnPbQkwrPqFwclqlYkq-IBZGxkqoXqoIhAImFCF5GiDCPxUXrJuw0_3oW1s1hQ8qZvoG7SUk"/>
+<div class="flex gap-2">
+<span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-[10px] text-on-surface-variant uppercase tracking-widest">Design</span>
+<span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-[10px] text-on-surface-variant uppercase tracking-widest">Priority</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Micro-Task Insert -->
+<div class="relative flex justify-center items-center py-4 reveal-on-scroll">
+<div class="w-full md:w-[30%] bg-surface-container-low/40 backdrop-blur-md border border-white/5 rounded-2xl p-4 flex items-center justify-between group hover:bg-white/5 transition-all">
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded border-white/20 bg-transparent text-primary focus:ring-0" type="checkbox"/>
+<span class="font-label-sm text-on-surface-variant/80 uppercase tracking-widest">Micro-Task: Quick Inbox Clear</span>
+</div>
+<span class="text-[10px] text-on-surface-variant opacity-40">15m</span>
+</div>
+</div>
+<!-- Timeline Item 2 -->
+<div class="timeline-item-container relative flex flex-col md:flex-row-reverse items-center justify-between gap-12 group reveal-on-scroll">
+<div class="w-full md:w-[45%] text-left hidden md:block">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">calendar_month</span>
+<span class="font-label-sm uppercase">Fixed Event</span>
+</div>
+<h3 class="font-headline-lg text-primary mt-2">Team Meeting</h3>
+<p class="font-body-md text-on-surface-variant/70 mt-2">Checking in with the team in Tokyo to stay on track.</p>
+</div>
+<div class="relative z-10 w-12 h-12 bg-background border-4 border-white/10 rounded-full flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+<div class="w-3 h-3 bg-white/20 rounded-full"></div>
+</div>
+<div class="w-full md:w-[45%]">
+<div class="timeline-card task-missed bg-white/5 backdrop-blur-3xl border-2 border-primary/20 p-8 rounded-[40px] hover:bg-white/10 transition-all shadow-lg">
+<div class="flex justify-between mb-4">
+<span class="font-label-sm text-on-surface-variant">13:00 — 14:00</span>
+<div class="flex items-center gap-3">
+<span class="font-label-sm text-on-surface-variant/40 lowercase italic">Low Energy</span>
+<span class="material-symbols-outlined text-on-surface-variant">calendar_month</span>
+</div>
+</div>
+<div class="h-32 flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-surface-container-highest border border-white/20"></div>
+<div class="w-12 h-12 rounded-full bg-surface-container-highest border border-white/20 -ml-8"></div>
+<div class="w-12 h-12 rounded-full bg-surface-container-highest border border-white/20 -ml-8"></div>
+<div class="flex-1 border-b border-dashed border-white/20"></div>
+<span class="text-on-surface-variant font-body-md">+4 more</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Timeline Item 3 (Spacious Break) -->
+<div class="relative py-24 flex justify-center reveal-on-scroll">
+<div class="px-12 py-4 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full text-on-surface-variant/50 font-label-sm tracking-[0.4em] uppercase">
+                                Free Time
+                            </div>
+</div>
+<!-- Micro-Task Insert -->
+<div class="relative flex justify-center items-center py-4 reveal-on-scroll">
+<div class="w-full md:w-[30%] bg-surface-container-low/40 backdrop-blur-md border border-white/5 rounded-2xl p-4 flex items-center justify-between group hover:bg-white/5 transition-all">
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded border-white/20 bg-transparent text-primary focus:ring-0" type="checkbox"/>
+<span class="font-label-sm text-on-surface-variant/80 uppercase tracking-widest">Micro-Task: App Update</span>
+</div>
+<span class="text-[10px] text-on-surface-variant opacity-40">10m</span>
+</div>
+</div>
+<!-- Timeline Item 4 -->
+<div class="timeline-item-container relative flex flex-col md:flex-row items-center justify-between gap-stack-gap group reveal-on-scroll">
+<div class="w-full md:w-[45%] text-right hidden md:block">
+<div class="flex items-center justify-end gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+<span class="font-label-sm uppercase">Evening Task</span>
+</div>
+<h3 class="font-headline-lg text-primary mt-2">New Website Design</h3>
+<p class="font-body-md text-on-surface-variant/70 mt-2">Updating the app's design for better usability.</p>
+</div>
+<div class="relative z-10 w-12 h-12 bg-background border-4 border-white/10 rounded-full flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+<div class="w-3 h-3 bg-white/20 rounded-full"></div>
+</div>
+<div class="w-full md:w-[45%]">
+<div class="timeline-card bg-white/5 backdrop-blur-3xl border border-dashed border-white/20 p-8 rounded-[40px] hover:bg-white/10 transition-all">
+<div class="flex justify-between mb-6">
+<span class="font-label-sm text-on-surface-variant">16:30 — 18:00</span>
+<div class="flex items-center gap-3">
+<span class="font-label-sm text-tertiary-fixed-dim/80 lowercase italic">Energy Match</span>
+<span class="material-symbols-outlined text-on-surface-variant">auto_awesome</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="aspect-square bg-white/5 rounded-2xl overflow-hidden">
+<img alt="Abstract landscape" class="w-full h-full object-cover grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQYf1Dfjy_UqA2wJdo8kSQY7xbUR0ZH442FH0qcVHDxtVPLVu_7QmoruskgtKncrqmX9Lm5eGdvOeyeN9umnlzevc_gBpETlbLzoDcNQq7kbrdTI3Q57s7zuisZiL7BdOr4gC8wuYE8l5JNi41raab2iTPh60gT8GYDwHQTmnoLO0Dp9rEYkhRcJj0B6nZ3CK5Ave2Hn9ulrPfHyDUaOKbuPNtJdfdBopLVXU5Zfiy3yOTg5cXBo3ElpKznwH9HnvWBn7FliAbxOg"/>
+</div>
+<div class="aspect-square bg-white/5 rounded-2xl overflow-hidden">
+<img alt="Abstract gradients" class="w-full h-full object-cover grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzaScg4iCvCvIBvNBNHhr_FPl_LtNW7WWH-EigpBvsF6Ybj7Qaq9V1QJxzi0dg2BEBAz9sFFh_2MjLYLuuzut6Fndaehxt_sg7YtaUoN-NVHeUqoYRflX5LwLU9gI3qkeJEcfPp3bC_6vWwBXjE3ABFSrfHW8oIM9KHqttsipg-ON64Nz6r4pkOoAuvWP9i2OchL8gVB6Fler80-VkpHPyshMG7WZ65awzAeBdtKCUKdmDhtcC28Teg6pGGHX0waZ6ZecD9_pZ1cE"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Sandbox Branch View (Hidden by default) -->
+<div class="branch-view hidden border-l border-white/10 pl-container-padding">
+<div class="flex items-center gap-4 mb-12">
+<span class="material-symbols-outlined text-tertiary-fixed-dim">science</span>
+<h2 class="font-headline-lg text-primary">Sandbox Branch</h2>
+<span class="ml-auto font-label-sm bg-white/5 px-4 py-1 rounded-full text-on-surface-variant/60 uppercase">Simulation Mode</span>
+</div>
+<div class="space-y-8 opacity-60">
+<div class="bg-white/5 p-6 rounded-3xl border border-white/5">
+<div class="flex justify-between items-center mb-4">
+<span class="font-label-sm text-tertiary-fixed-dim">09:30 — 10:30</span>
+<span class="material-symbols-outlined">move_up</span>
+</div>
+<p class="font-body-md text-primary">Shift: Brand Guidelines Review</p>
+<p class="text-xs text-on-surface-variant mt-2 italic">Result: 20% more efficiency predicted</p>
+</div>
+<div class="bg-white/5 p-6 rounded-3xl border border-white/5">
+<div class="flex justify-between items-center mb-4">
+<span class="font-label-sm text-on-surface-variant">11:00 — 12:30</span>
+<span class="material-symbols-outlined">delete_sweep</span>
+</div>
+<p class="font-body-md text-primary">Consolidated Micro-tasks</p>
+<p class="text-xs text-on-surface-variant mt-2 italic">Frees up 45m deep focus window</p>
+</div>
+<div class="bg-white/5 p-6 rounded-3xl border border-white/5">
+<div class="flex justify-between items-center mb-4">
+<span class="font-label-sm text-on-surface-variant">14:00 — 15:30</span>
+<span class="material-symbols-outlined">add_task</span>
+</div>
+<p class="font-body-md text-primary">Insert: Client Strategy Session</p>
+<p class="text-xs text-on-surface-variant mt-2 italic">Replaces "Free Time" with high-impact work</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Accountability Audit Log Slider -->
+<div class="fixed bottom-0 left-0 right-0 z-[80] md:left-72 bg-surface-container-low/80 backdrop-blur-2xl border-t border-white/10 px-container-padding py-3 flex items-center gap-6">
+<div class="flex items-center gap-2 shrink-0">
+<span class="material-symbols-outlined text-sm text-on-surface-variant">history</span>
+<span class="font-label-sm text-on-surface-variant uppercase tracking-widest">Accountability Audit Log</span>
+</div>
+<div class="flex-1 px-4 relative flex items-center">
+<input class="w-full" id="audit-slider" max="100" min="0" type="range" value="0"/>
+</div>
+<div class="w-24 font-label-sm text-on-surface-variant/40 uppercase text-right" id="audit-status">Inactive</div>
+</div>
+</main>
+<!-- Task List Tray -->
+<div class="fixed bottom-24 right-8 z-[60] w-[400px] h-20 bg-surface-container-highest/60 backdrop-blur-2xl border-t border-x border-white/20 rounded-t-[40px] translate-y-2 transition-transform duration-500 cursor-pointer hover:translate-y-0 group" id="backlog-tray">
+<div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-1.5 bg-white/20 rounded-full group-hover:bg-white/40 transition-colors"></div>
+<div class="flex items-center justify-between px-8 h-full">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface">inventory_2</span>
+<span class="font-label-sm uppercase tracking-widest text-on-surface">Task List</span>
+</div>
+<span class="px-3 py-1 bg-tertiary-fixed-dim text-on-tertiary-fixed font-bold rounded-full text-xs">12</span>
+</div>
+<div class="hidden p-8 space-y-6 max-h-[500px] overflow-y-auto" id="tray-content">
+<div class="bg-white/5 p-4 rounded-2xl border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors">
+<div>
+<p class="font-body-md text-primary">Review Brand Guidelines</p>
+<p class="font-label-sm text-on-surface-variant/50">Added 2 days ago</p>
+</div>
+<button class="material-symbols-outlined opacity-0 group-hover/item:opacity-100 transition-opacity">drag_handle</button>
+</div>
+<div class="bg-white/5 p-4 rounded-2xl border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors">
+<div>
+<p class="font-body-md text-primary">Fix Website Font Sizes</p>
+<p class="font-label-sm text-on-surface-variant/50">Quick Task</p>
+</div>
+<button class="material-symbols-outlined opacity-0 group-hover/item:opacity-100 transition-opacity">drag_handle</button>
+</div>
+<div class="bg-white/5 p-4 rounded-2xl border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors">
+<div>
+<p class="font-body-md text-primary">Update Subscription</p>
+<p class="font-label-sm text-on-surface-variant/50">Important</p>
+</div>
+<button class="material-symbols-outlined opacity-0 group-hover/item:opacity-100 transition-opacity">drag_handle</button>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<footer class="w-full py-section-margin px-container-padding flex flex-col md:flex-row justify-between items-center bg-surface-container-highest/30 backdrop-blur-lg border-t border-white/5 md:pl-80 pb-32">
+<div class="mb-8 md:mb-0">
+<h4 class="font-headline-lg text-primary">ChronoPlan</h4>
+<p class="font-label-sm text-on-surface-variant uppercase tracking-widest mt-2">© 2024 ChronoPlan. Every second counts.</p>
+</div>
+<div class="flex gap-8">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-sm uppercase tracking-widest" href="#">Our Idea</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-sm uppercase tracking-widest" href="#">Security</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-sm uppercase tracking-widest" href="#">Contact</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-sm uppercase tracking-widest" href="#">News</a>
+</div>
+</footer>
+<!-- FAB -->
+<button class="fixed bottom-32 right-8 z-[70] w-16 h-16 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all md:hidden">
+<span class="material-symbols-outlined">add</span>
+</button>
+<script>
+    // Intersection Observer for scroll animations
+    const observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.15
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+                setTimeout(() => {
+                    entry.target.classList.add('visible');
+                }, index * 100);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+
+    // Tray Logic
+    const tray = document.getElementById('backlog-tray');
+    const content = document.getElementById('tray-content');
+    let isOpen = false;
+
+    tray.addEventListener('click', (e) => {
+        if(e.target.closest('.group\\/item')) return;
+        
+        isOpen = !isOpen;
+        if (isOpen) {
+            tray.style.height = '60vh';
+            tray.classList.remove('h-20');
+            tray.classList.remove('translate-y-2');
+            content.classList.remove('hidden');
+        } else {
+            tray.style.height = '5rem';
+            tray.classList.add('translate-y-2');
+            content.classList.add('hidden');
+        }
+    });
+
+    // Sync Toast Logic
+    const syncBtn = document.getElementById('sync-trigger');
+    const toast = document.getElementById('sync-toast');
+    
+    syncBtn.addEventListener('click', () => {
+        syncBtn.style.animation = 'spin 1s linear infinite';
+        setTimeout(() => {
+            syncBtn.style.animation = 'none';
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(-50%) translateY(-100%)';
+            }, 5000);
+        }, 1500);
+    });
+
+    // Branch Workspace Logic
+    const branchBtn = document.getElementById('branch-toggle');
+    const appCanvas = document.getElementById('app-canvas');
+    let branchActive = false;
+
+    branchBtn.addEventListener('click', () => {
+        branchActive = !branchActive;
+        if (branchActive) {
+            appCanvas.classList.add('branch-active');
+            branchBtn.classList.add('bg-primary/10', 'text-primary', 'border-primary/20');
+        } else {
+            appCanvas.classList.remove('branch-active');
+            branchBtn.classList.remove('bg-primary/10', 'text-primary', 'border-primary/20');
+        }
+    });
+
+    // Audit Slider Logic
+    const auditSlider = document.getElementById('audit-slider');
+    const auditStatus = document.getElementById('audit-status');
+    const timelineContainer = document.getElementById('timeline-container');
+
+    auditSlider.addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (val > 5) {
+            timelineContainer.classList.add('audit-active');
+            auditStatus.innerText = 'Viewing History';
+            auditStatus.classList.remove('text-on-surface-variant/40');
+            auditStatus.classList.add('text-primary');
+        } else {
+            timelineContainer.classList.remove('audit-active');
+            auditStatus.innerText = 'Inactive';
+            auditStatus.classList.add('text-on-surface-variant/40');
+            auditStatus.classList.remove('text-primary');
+        }
+    });
+
+    // CSS for sync spin
+    const style = document.createElement('style');
+    style.innerHTML = `
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+</body></html>

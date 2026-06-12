@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ChronoPlan | Organize Your Day Easily</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&amp;family=Manrope:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-primary": "#5e5e5e",
+                    "on-primary-container": "#646464",
+                    "on-secondary-fixed-variant": "#454749",
+                    "error": "#ffb4ab",
+                    "on-tertiary": "#5d1805",
+                    "background": "#141313",
+                    "on-surface-variant": "#c4c7c6",
+                    "secondary-fixed-dim": "#c6c6c9",
+                    "on-primary-fixed-variant": "#464746",
+                    "on-tertiary-fixed-variant": "#7c2e19",
+                    "surface-container-high": "#2a2a2a",
+                    "secondary-fixed": "#e2e2e5",
+                    "on-secondary-container": "#b4b5b7",
+                    "tertiary-fixed": "#ffdbd2",
+                    "outline": "#8e9191",
+                    "surface-tint": "#c7c6c5",
+                    "surface-container": "#201f1f",
+                    "on-primary": "#2f3130",
+                    "on-background": "#e5e2e1",
+                    "tertiary-container": "#ffdbd2",
+                    "error-container": "#93000a",
+                    "on-surface": "#e5e2e1",
+                    "primary-fixed": "#e3e2e1",
+                    "on-tertiary-container": "#a24a33",
+                    "on-primary-fixed": "#1a1c1c",
+                    "outline-variant": "#434847",
+                    "tertiary-fixed-dim": "#ffb4a1",
+                    "tertiary": "#ffffff",
+                    "surface-container-low": "#1c1b1b",
+                    "surface-container-lowest": "#0e0e0e",
+                    "on-tertiary-fixed": "#3c0800",
+                    "surface-container-highest": "#353434",
+                    "surface": "#141313",
+                    "primary": "#ffffff",
+                    "secondary-container": "#454749",
+                    "inverse-on-surface": "#313030",
+                    "on-error": "#690005",
+                    "primary-fixed-dim": "#c7c6c5",
+                    "on-error-container": "#ffdad6",
+                    "on-secondary-fixed": "#1a1c1e",
+                    "surface-dim": "#141313",
+                    "surface-bright": "#3a3939",
+                    "inverse-surface": "#e5e2e1",
+                    "secondary": "#c6c6c9",
+                    "surface-variant": "#353434",
+                    "on-secondary": "#2f3133",
+                    "primary-container": "#e3e2e1"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "section-margin": "120px",
+                    "unit": "8px",
+                    "glass-padding": "24px",
+                    "stack-gap": "32px",
+                    "container-padding": "64px"
+            },
+            "fontFamily": {
+                    "body-md": ["Manrope"],
+                    "label-sm": ["Manrope"],
+                    "body-lg": ["Manrope"],
+                    "headline-lg-mobile": ["Syne"],
+                    "display-lg": ["Syne"],
+                    "headline-xl": ["Syne"],
+                    "headline-lg": ["Syne"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                    "display-lg": ["72px", {"lineHeight": "80px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #141313;
+            color: #e5e2e1;
+            overflow-x: hidden;
+        }
+        .neo-glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .ambient-glow {
+            background: radial-gradient(circle at center, rgba(61, 64, 91, 0.15) 0%, transparent 70%);
+        }
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Hero Entrance Animations */
+        @keyframes blurFadeIn {
+            0% {
+                filter: blur(12px);
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            100% {
+                filter: blur(0);
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-title-entrance {
+            animation: blurFadeIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .stagger-1 { animation-delay: 0.1s; opacity: 0; }
+        .stagger-2 { animation-delay: 0.3s; opacity: 0; }
+        .stagger-3 { animation-delay: 0.5s; opacity: 0; }
+
+        /* Pulse Animation for CTA buttons */
+        @keyframes softPulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.2); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        .btn-pulse {
+            animation: softPulse 2.5s infinite;
+        }
+        
+        @keyframes softPulseAccent {
+            0% { box-shadow: 0 0 0 0 rgba(255, 180, 161, 0.3); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 180, 161, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 180, 161, 0); }
+        }
+
+        .btn-pulse-accent {
+            animation: softPulseAccent 2.5s infinite;
+        }
+
+        /* Portal Parallax Layering */
+        #portal-container {
+            perspective: 1000px;
+        }
+    </style>
+<style>
+    .reveal-active {
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+    }
+</style></head>
+<body class="font-body-md text-on-background selection:bg-tertiary-fixed-dim selection:text-on-tertiary-fixed">
+<!-- Top Navigation -->
+<header class="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-container-padding py-4 max-w-7xl mx-auto bg-white/5 backdrop-blur-3xl rounded-full mt-4 mx-4 border border-white/10 shadow-2xl shadow-black/40">
+<div class="font-display-lg text-headline-lg-mobile md:text-headline-lg tracking-tighter text-primary">ChronoPlan</div>
+<nav class="hidden md:flex gap-8 items-center">
+<a class="text-primary font-bold font-body-md transition-colors hover:text-primary" href="#">Philosophy</a>
+<a class="text-on-surface-variant font-body-md transition-colors hover:text-primary" href="#">Timeline</a>
+<a class="text-on-surface-variant font-body-md transition-colors hover:text-primary" href="#">Analytics</a>
+<a class="text-on-surface-variant font-body-md transition-colors hover:text-primary" href="#">Resources</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary p-2 rounded-full hover:bg-white/5 transition-colors">sync</button>
+<button class="material-symbols-outlined text-primary p-2 rounded-full hover:bg-white/5 transition-colors">account_circle</button>
+<button class="md:hidden material-symbols-outlined text-primary">menu</button>
+</div>
+</header>
+<!-- Hero Section -->
+<main class="relative pt-40 pb-20 overflow-hidden">
+<!-- Background organic shapes -->
+<div class="absolute top-0 right-0 w-[800px] h-[800px] ambient-glow -z-10 translate-x-1/3 -translate-y-1/3"></div>
+<div class="absolute bottom-0 left-0 w-[600px] h-[600px] ambient-glow -z-10 -translate-x-1/4 translate-y-1/4 opacity-40"></div>
+<div class="max-w-7xl mx-auto px-container-padding grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<!-- Hero Content -->
+<div class="lg:col-span-7 z-10">
+<span class="font-label-sm text-label-sm uppercase tracking-[0.3em] text-tertiary-fixed-dim mb-6 block hero-title-entrance stagger-1">Welcome to ChronoPlan</span>
+<h1 class="font-display-lg text-[64px] md:text-[96px] leading-[0.9] mb-8 tracking-tighter"><span class="inline-block hero-title-entrance stagger-1">Organize</span> <br/><span class="text-tertiary-fixed-dim italic inline-block hero-title-entrance stagger-2">Your Day</span> <br/><span class="inline-block hero-title-entrance stagger-3">Easily.</span></h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-lg mb-12 hero-title-entrance stagger-3">
+                    A smart tool that plans your daily tasks automatically. 
+                    Get more done with a clean, simple schedule.
+                </p>
+<div class="flex flex-wrap gap-6 hero-title-entrance stagger-3">
+<button class="px-10 py-5 bg-primary text-on-primary rounded-full font-bold hover:scale-105 active:scale-95 transition-all shadow-xl shadow-white/10 btn-pulse">
+                        Get Started
+                    </button>
+<button class="px-10 py-5 neo-glass text-primary rounded-full font-bold hover:bg-white/10 transition-all">
+                        View Showreel
+                    </button>
+</div>
+</div>
+<!-- Hero Image/Portal (Sign In Card) -->
+<div class="lg:col-span-5 relative" id="portal-container">
+<!-- Main Portal Card -->
+<div class="neo-glass p-10 rounded-xl shadow-[0_50px_100px_-20px_rgba(0,0,0,0.8)] border border-white/10 relative z-20 group transition-transform duration-300 ease-out bg-white/[0.03] backdrop-blur-[40px]" id="portal-card">
+<h2 class="font-headline-lg text-headline-lg mb-2">Log In</h2>
+<p class="font-body-md text-on-surface-variant mb-8">Access your personalized timeline.</p>
+<form class="space-y-6">
+<div class="space-y-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase">Email Address</label>
+<input class="w-full bg-white/5 border border-white/10 rounded-full px-6 py-4 focus:border-tertiary-fixed-dim focus:ring-0 transition-all outline-none text-body-md" placeholder="name@domain.com" type="email"/>
+</div>
+<div class="space-y-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase">Password</label>
+<input class="w-full bg-white/5 border border-white/10 rounded-full px-6 py-4 focus:border-tertiary-fixed-dim focus:ring-0 transition-all outline-none text-body-md" placeholder="••••••••" type="password"/>
+</div>
+<button class="w-full py-4 bg-tertiary-fixed-dim text-on-tertiary-fixed font-bold rounded-full hover:shadow-lg hover:shadow-tertiary-fixed-dim/20 transition-all mt-4 btn-pulse-accent">
+                            Access Now
+                        </button>
+</form>
+<div class="mt-8 pt-8 border-t border-white/5 flex justify-between items-center">
+<a class="text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Forgot Password?</a>
+<a class="text-label-sm text-primary font-bold" href="#">Request Access</a>
+</div>
+</div>
+<!-- Decorative Overlapping Shapes (Parallax Elements) -->
+<div class="absolute -top-12 -right-12 w-64 h-64 rounded-full border border-tertiary-fixed-dim/20 floating-element -z-10 transition-transform duration-500 ease-out" id="parallax-bg-1"></div>
+<div class="absolute -bottom-20 -left-20 w-80 h-80 rounded-full bg-tertiary-fixed-dim/5 blur-3xl -z-10 transition-transform duration-700 ease-out" id="parallax-bg-2"></div>
+</div>
+</div>
+</main>
+<!-- Visual Anchor Section (Workspace Image) -->
+<section class="py-section-margin px-container-padding max-w-7xl mx-auto opacity-0 translate-y-10 transition-all duration-1000">
+<div class="relative rounded-xl overflow-hidden h-[600px] group">
+<img alt="Minimalist Workspace" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" data-alt="A high-end, minimalist professional workspace featuring a sleek dark oak desk and a single high-performance monitor showing complex data visualizations. The room is designed with soft, atmospheric lighting and organic textures like a smooth stone paperweight and a silk-textured desk mat. The overall aesthetic is premium and focused, with deep shadows and subtle highlights reflecting the dark mode UI of ChronoPlan. High-resolution photography captures the sophisticated balance of technology and human craftsmanship." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBcxh7BAcT8dnO992UqNs1q5Mxl3FqKN0lZOIfmshyvpk0o57l8ai81axviMd4HxSGHga9HumCDqU2nOymqpHcBS7WCdy7i23Uc9eNMikTnkpzwQp4mY5DvT-UfVynUNUhdiVVa83gtIvPKO0jww2pjtey9HTD0AGY3iIfCPMmabafa5wcl2Rz6aKy2X5RF2OUipWxCpcaCxc40erDN71okQz3DTggebKDFaGj7XUOFDAqrQfrAmBrWwaRfofT-gtdejvZOpWEQIJY"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+<div class="absolute bottom-12 left-12 right-12 flex justify-between items-end">
+<div class="max-w-md">
+<h3 class="font-headline-xl text-headline-xl mb-4">Focus Mode</h3>
+<p class="font-body-lg text-on-surface-variant">The workspace of the future is not a place, but a state of mind achieved through perfect organization.</p>
+</div>
+<div class="hidden md:block">
+<div class="w-32 h-32 rounded-full border-2 border-white/20 flex items-center justify-center backdrop-blur-md hover:border-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined text-[40px]">play_arrow</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid Features -->
+<section class="py-section-margin px-container-padding max-w-7xl mx-auto opacity-0 translate-y-10 transition-all duration-1000">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+<!-- Large Card -->
+<div class="md:col-span-8 neo-glass p-12 rounded-xl border border-white/5 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-8">
+<span class="material-symbols-outlined text-[64px] text-tertiary-fixed-dim opacity-20">insights</span>
+</div>
+<h4 class="font-headline-lg text-headline-lg mb-6">Smart Planning</h4>
+<p class="font-body-lg text-on-surface-variant max-w-md mb-8">
+                    Smart Scheduling Powered by our Algorithm. We map your productivity peaks against your natural daily rhythms.
+                </p>
+<div class="flex gap-4">
+<div class="h-1 w-24 bg-tertiary-fixed-dim rounded-full"></div>
+<div class="h-1 w-12 bg-white/10 rounded-full"></div>
+<div class="h-1 w-8 bg-white/10 rounded-full"></div>
+</div>
+</div>
+<!-- Small Card 1 -->
+<div class="md:col-span-4 neo-glass p-8 rounded-xl border border-white/5 flex flex-col justify-between hover:bg-white/10 transition-all cursor-pointer group">
+<div class="w-16 h-16 rounded-full bg-tertiary-container flex items-center justify-center mb-12">
+<span class="material-symbols-outlined text-on-tertiary-container">calendar_today</span>
+</div>
+<div>
+<h4 class="font-headline-lg text-headline-lg mb-4">Easy Sync</h4>
+<p class="font-body-md text-on-surface-variant">Connect and update your schedule across all your devices instantly.</p>
+</div>
+</div>
+<!-- Small Card 2 -->
+<div class="md:col-span-4 neo-glass p-8 rounded-xl border border-white/5 flex flex-col justify-between hover:bg-white/10 transition-all cursor-pointer">
+<div class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-12">
+<span class="material-symbols-outlined text-primary">alt_route</span>
+</div>
+<div>
+<h4 class="font-headline-lg text-headline-lg mb-4">Smart Organization</h4>
+<p class="font-body-md text-on-surface-variant">Model multiple scenarios without affecting your primary timeline.</p>
+</div>
+</div>
+<!-- Large Card 2 -->
+<div class="md:col-span-8 neo-glass p-12 rounded-xl border border-white/5 flex items-center justify-between overflow-hidden">
+<div class="max-w-sm">
+<h4 class="font-headline-lg text-headline-lg mb-6">Focus Mode</h4>
+<p class="font-body-lg text-on-surface-variant">Interfaces that adapt to your work level. Simple when busy, detailed when planning.</p>
+</div>
+<div class="relative hidden sm:block">
+<div class="w-48 h-48 rounded-full border-[12px] border-tertiary-fixed-dim/20"></div>
+<div class="absolute inset-4 rounded-full border-2 border-white/10"></div>
+<div class="absolute inset-10 rounded-full bg-tertiary-fixed-dim/10 animate-pulse"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="w-full py-section-margin px-container-padding flex flex-col md:flex-row justify-between items-center bg-surface-container-highest/30 backdrop-blur-lg border-t border-white/5">
+<div class="mb-8 md:mb-0">
+<div class="font-headline-lg text-primary mb-2">ChronoPlan</div>
+<p class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">© 2024 ChronoPlan. Precision in every second.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-12">
+<div class="flex flex-col gap-4">
+<span class="text-primary font-bold">Philosophy</span>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">How it Works</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Manifesto</a>
+</div>
+<div class="flex flex-col gap-4">
+<span class="text-primary font-bold">Security</span>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Compliance</a>
+</div>
+<div class="flex flex-col gap-4">
+<span class="text-primary font-bold">Connect</span>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Contact</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Press</a>
+</div>
+</div>
+</footer>
+<script>
+        // Micro-interaction for following mouse with ambient glow & parallax
+        document.addEventListener('mousemove', (e) => {
+            const glow = document.querySelector('.ambient-glow');
+            const portalCard = document.getElementById('portal-card');
+            const parallax1 = document.getElementById('parallax-bg-1');
+            const parallax2 = document.getElementById('parallax-bg-2');
+            
+            const x = e.clientX;
+            const y = e.clientY;
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            
+            const moveX = (x - centerX) / 50;
+            const moveY = (y - centerY) / 50;
+            
+            // Ambient glow movement
+            if(glow) glow.style.transform = `translate(${x/20}px, ${y/20}px)`;
+
+            // Card Parallax (Subtle Tilt & Move)
+            if(portalCard) {
+                portalCard.style.transform = `translate(${moveX}px, ${moveY}px) rotateY(${moveX/2}deg) rotateX(${-moveY/2}deg)`;
+            }
+
+            // Decorative background elements parallax (different speeds)
+            if(parallax1) {
+                parallax1.style.transform = `translate(${moveX * 1.5}px, ${moveY * 1.5}px)`;
+            }
+            if(parallax2) {
+                parallax2.style.transform = `translate(${moveX * -0.8}px, ${moveY * -0.8}px)`;
+            }
+        });
+
+        // Parallax effect for scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const card = document.getElementById('portal-card');
+            if(card) {
+                card.style.marginTop = `${scrolled * 0.05}px`;
+            }
+        });
+    </script>
+<script>
+    const observerOptions = {
+        threshold: 0.1
+    };
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('reveal-active');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('section').forEach(section => {
+        observer.observe(section);
+    });
+</script></body></html>
